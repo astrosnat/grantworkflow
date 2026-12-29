@@ -135,7 +135,9 @@ runs of about 10 papers).
 ## 6. Rate limits and identification
 
 **Decision**: At most one request per second per host. Retry timeouts, 429 and 5xx up to three times with
-increasing delays, honouring `Retry-After`. Send a generic client name. A contact email or NCBI key is sent
+increasing delays, honouring `Retry-After`. A requested wait of more than 120 seconds is reported as a failure.
+Redirects are not followed, because they could bypass the rate limit. Successful answers are cached for 7 days
+with their original retrieval date; failures are never cached. Send a generic client name. A contact email or NCBI key is sent
 only if the user configures one.
 
 **Rationale**: This is conservative for runs this small and keeps the user's identity private by default.

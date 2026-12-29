@@ -33,9 +33,9 @@ claims. No automated test may contact a live portal or Claude.
 
 **Purpose**: Parts every story depends on
 
-- [ ] T004 Define all records, enumerations and adapter errors (`NotAvailable`, `SourceDown`, `CouldNotCheck`, `CouldNotAssess`) in `src/grantworkflow/models.py`, following data-model.md and contracts/adapters.md, with JSON conversion for run state
-- [ ] T005 [P] Write tests in `tests/unit/test_http.py` for the per-host rate limit, up to three retries on timeout, 429 and 5xx, `Retry-After`, caching with retrieval date, no caching of failures, and sending the optional contact and key to NCBI only
-- [ ] T006 Implement the shared HTTP client in `src/grantworkflow/http.py` to pass T005, with a generic client name, an injectable clock and transport, and its cache in `paper_audits/.cache/`
+- [X] T004 Define all records, enumerations and adapter errors (`NotAvailable`, `SourceDown`, `CouldNotCheck`, `CouldNotAssess`) in `src/grantworkflow/models.py`, following data-model.md and contracts/adapters.md, with JSON conversion for run state
+- [X] T005 [P] Write tests in `tests/unit/test_http.py` for the per-host rate limit, up to three retries on timeout, 429 and 5xx, `Retry-After`, caching with retrieval date, no caching of failures, and sending the optional contact and key to NCBI only
+- [X] T006 Implement the shared HTTP client in `src/grantworkflow/http.py` to pass T005, with a generic client name, an injectable clock and transport, and its cache in `paper_audits/.cache/`
 
 **Checkpoint**: Foundation ready
 

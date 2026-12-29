@@ -21,8 +21,7 @@ Records are held in memory and written to files. There is no database.
 
 | Field | Rule |
 |-------|------|
-| printed | Verbatim text. Never altered |
-| location | Section and paragraph, or `funding metadata` |
+| mentions | One or more of printed text and location. Printed text is verbatim and never altered. Location is section and paragraph, or `funding metadata` |
 | funder_printed | Funder name as printed, if any |
 | agency | NIH, NSF, DoD, DoE, NASA, USDA or none |
 | normalized | Award number in the agency's lookup format, or none if it cannot be formed |
