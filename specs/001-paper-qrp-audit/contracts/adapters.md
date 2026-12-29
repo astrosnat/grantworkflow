@@ -11,6 +11,7 @@ These boundaries let a source, an agency or the screening engine change without 
 
 ## AwardSource
 
+- `name`: the source name shown in audit files
 - `agencies`: the agencies it covers
 - `lookup(agency, normalized_number) -> list of Award`
 - An empty list means the source answered and has no such award.
@@ -20,7 +21,10 @@ These boundaries let a source, an agency or the screening engine change without 
 
 ## Screener
 
-- `screen(paper) -> Screening`
+- `screen(paper) -> RawScreening`: the answer before its quotes are checked
 - Raises `CouldNotAssess(reason)` when the engine fails or its output does not match
   [screening-output.schema.json](screening-output.schema.json) after one retry.
-- Quote checking happens outside the screener, so it applies to any engine.
+- Quote checking (`check_quotes(raw, paper) -> Screening`) happens outside the screener, so it applies to
+  any engine.
+- Author names, affiliations, acknowledgments and funding are not sent to the screener, because they should
+  not influence its judgment.

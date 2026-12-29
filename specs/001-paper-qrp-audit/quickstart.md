@@ -40,6 +40,12 @@ uv run grantworkflow run "social priming" --source pnas --from 2020 --limit 3
 4. `git status` shows nothing from `paper_audits/`.
 5. Running the first command again creates a second file and leaves the first unchanged.
 
+## First real audit
+
+On 2026-12-29 `PMC11032450` was audited. Both NSF awards were verified against NSF records, and all four
+quotes were found in PMC's separate plain-text copy. One defect was found and fixed: locations carried a
+needless "Main text" prefix. Whether the four indicators deserve attention is for a human reviewer.
+
 ## If a run stops
 
 ```powershell

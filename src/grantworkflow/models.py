@@ -109,6 +109,14 @@ class Paragraph:
 
 
 @dataclass(frozen=True)
+class TaggedFunding:
+    """Funding data the publisher tagged. Either part may be wrong or missing."""
+
+    funder: str | None
+    number: str | None
+
+
+@dataclass(frozen=True)
 class Paper:
     pmcid: str
     version: int
@@ -124,6 +132,7 @@ class Paper:
     retracted: bool = False
     notices: tuple[str, ...] = ()
     paragraphs: tuple[Paragraph, ...] = ()
+    funding: tuple[TaggedFunding, ...] = ()
     has_body: bool = True
 
 
@@ -209,6 +218,16 @@ class PracticeResult:
     def __post_init__(self):
         if bool(self.indicators) != (self.outcome is PracticeOutcome.INDICATOR_FOUND):
             raise ValueError('Indicators must be present exactly when the result is "indicator found"')
+
+
+@dataclass(frozen=True)
+class RawScreening:
+    """A screener's answer before its quotes have been checked against the paper."""
+
+    results: list[dict]  # as in contracts/screening-output.schema.json
+    skill_hash: str
+    model: str
+    screened_at: datetime
 
 
 @dataclass(frozen=True)

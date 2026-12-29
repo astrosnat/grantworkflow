@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<article article-type="research-article" xmlns:xlink="http://www.w3.org/1999/xlink">
+<front><article-meta>
+<article-id pub-id-type="doi">10.9999/synthetic.1</article-id>
+<title-group><article-title>Scent and giving</article-title></title-group>
+<contrib-group>
+<contrib contrib-type="author"><name><surname>Example</surname><given-names>Ada B.</given-names></name><xref ref-type="aff"><sup>a</sup></xref></contrib>
+<contrib contrib-type="author"><name><surname>De La Sample</surname><given-names>Boris</given-names></name></contrib>
+<contrib contrib-type="editor"><name><surname>Editor</surname><given-names>Not An</given-names></name></contrib>
+<aff id="aff1"><sup>a</sup>Department of Psychology, Example State University, Sampleton, EX 00001</aff>
+</contrib-group>
+<pub-date publication-format="electronic" date-type="pub"><day>14</day><month>3</month><year>2023</year></pub-date>
+<pub-date publication-format="print" date-type="pub"><month>4</month><year>2023</year></pub-date>
+<abstract><p>A synthetic paper written for tests.</p></abstract>
+<funding-group><award-group award-type="grant"><funding-source><institution-wrap><institution>HHS | NIH | National Institute of General Medical Sciences (NIGMS)</institution><institution-id institution-id-type="FundRef">100000057</institution-id></institution-wrap></funding-source><award-id>R01 GM 900001</award-id><principal-award-recipient>Ada Example</principal-award-recipient></award-group>
+<award-group award-type="grant"><funding-source><institution-wrap><institution>National Science Foundation (NSF)</institution><institution-id institution-id-type="FundRef">100000001</institution-id></institution-wrap></funding-source><award-id>DMR-2190001</award-id><principal-award-recipient>Ada Example</principal-award-recipient></award-group>
+<award-group award-type="grant"><funding-source><institution-wrap><institution>DOD | USA | AFC | CCDC | Army Research Office (ARO)</institution><institution-id institution-id-type="FundRef">100000183</institution-id></institution-wrap></funding-source><award-id>W911NF-21-1-9001</award-id><principal-award-recipient>Ada Example</principal-award-recipient></award-group>
+<award-group award-type="grant"><funding-source><institution-wrap><institution>DOE | Office of Science (SC)</institution><institution-id institution-id-type="FundRef">100006132</institution-id></institution-wrap></funding-source><award-id>DE-SC-0090001</award-id><principal-award-recipient>Ada Example</principal-award-recipient></award-group>
+<award-group award-type="grant"><funding-source><institution-wrap><institution>National Aeronautics and Space Administration (NASA)</institution><institution-id institution-id-type="FundRef">100000104</institution-id></institution-wrap></funding-source><award-id>80NSSC21K9001</award-id><principal-award-recipient>Ada Example</principal-award-recipient></award-group>
+<award-group award-type="grant"><funding-source><institution-wrap><institution>U.S. Department of Agriculture (USDA)</institution><institution-id institution-id-type="FundRef">100000199</institution-id></institution-wrap></funding-source><award-id>2021-67013-90001</award-id><principal-award-recipient>Ada Example</principal-award-recipient></award-group></funding-group>
+</article-meta></front>
+<body><sec sec-type="intro"><title>Introduction</title><p>We asked whether <italic>scent</italic> changes giving <xref ref-type="bibr">(1)</xref>.</p></sec>
+<sec sec-type="materials|methods"><title>Materials and Methods</title><p>We used GM12878 cells and strain W303 (GSE123456).</p>
+<sec><title>Statistics.</title><p>We tested 40 people – no more.</p><p>All tests were “two-sided”.</p></sec></sec>
+<sec sec-type="results"><title>Results</title><p>Giving rose (p = .048).</p>
+<table-wrap><label>Table 1</label><caption><p>Giving by group.</p></caption><table><tr><th>Group</th><th>p</th></tr><tr><td>Scent</td><td>.048</td></tr></table></table-wrap></sec></body>
+<back><ack><title>Acknowledgments</title><p>Supported by NIH grant R01GM900001-03 and NSF grant DMR-2190001.</p><sec><title>Author contributions</title><p>A.E. wrote the paper.</p></sec></ack>
+<ref-list><ref><mixed-citation>Someone, R01 GM999999 (2001).</mixed-citation></ref></ref-list></back>
+</article>

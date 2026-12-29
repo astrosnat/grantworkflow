@@ -71,6 +71,7 @@ src/grantworkflow/
 ├── papers/
 │   └── pmc.py           # pmc and pnas sources
 └── awards/
+    ├── base.py          # What every award source shares
     ├── nih.py
     ├── nsf.py
     └── usaspending.py   # DoD, DoE, NASA, USDA

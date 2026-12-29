@@ -15,6 +15,7 @@ Records are held in memory and written to files. There is no database.
 | source_url, licence, retracted | From dataset metadata |
 | notices | Correction or retraction notices found |
 | paragraphs | Ordered list of section title, paragraph number and text |
+| funding | Funder and number pairs tagged by the publisher. Either may be wrong, truncated or missing |
 | has_body | False when only an abstract is available |
 
 ## GrantReference

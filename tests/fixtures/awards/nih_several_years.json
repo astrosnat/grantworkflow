@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "total": 3,
+    "offset": 0,
+    "limit": 500
+  },
+  "results": [
+    {
+      "subproject_id": null,
+      "fiscal_year": 2021,
+      "project_num": "5R01GM900001-01",
+      "core_project_num": "R01GM900001",
+      "project_title": "Scent and giving",
+      "organization": {
+        "org_name": "EXAMPLE STATE UNIVERSITY"
+      },
+      "principal_investigators": [
+        {
+          "full_name": "Ada B. Example",
+          "first_name": "Ada",
+          "last_name": "Example"
+        }
+      ],
+      "contact_pi_name": "EXAMPLE, ADA B.",
+      "project_start_date": "2021-07-01T00:00:00",
+      "project_end_date": "2023-06-30T00:00:00",
+      "project_detail_url": "https://reporter.nih.gov/project-details/2021"
+    },
+    {
+      "subproject_id": null,
+      "fiscal_year": 2023,
+      "project_num": "5R01GM900001-03",
+      "core_project_num": "R01GM900001",
+      "project_title": "Scent and giving",
+      "organization": {
+        "org_name": "EXAMPLE STATE UNIVERSITY"
+      },
+      "principal_investigators": [
+        {
+          "full_name": "Ada B. Example",
+          "first_name": "Ada",
+          "last_name": "Example"
+        }
+      ],
+      "contact_pi_name": "EXAMPLE, ADA B.",
+      "project_start_date": "2021-07-01T00:00:00",
+      "project_end_date": "2025-06-30T00:00:00",
+      "project_detail_url": "https://reporter.nih.gov/project-details/2023"
+    },
+    {
+      "subproject_id": null,
+      "fiscal_year": 2022,
+      "project_num": "5R01GM900001-02",
+      "core_project_num": "R01GM900001",
+      "project_title": "Scent and giving",
+      "organization": {
+        "org_name": "EXAMPLE STATE UNIVERSITY"
+      },
+      "principal_investigators": [
+        {
+          "full_name": "Ada B. Example",
+          "first_name": "Ada",
+          "last_name": "Example"
+        }
+      ],
+      "contact_pi_name": "EXAMPLE, ADA B.",
+      "project_start_date": "2021-07-01T00:00:00",
+      "project_end_date": "2024-06-30T00:00:00",
+      "project_detail_url": "https://reporter.nih.gov/project-details/2022"
+    }
+  ]
+}

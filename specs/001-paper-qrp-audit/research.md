@@ -141,4 +141,22 @@ with their original retrieval date; failures are never cached. Send a generic cl
 only if the user configures one.
 
 **Rationale**: This is conservative for runs this small and keeps the user's identity private by default.
-Current published limits for each service MUST be checked while its adapter is written.
+Published limits, checked 2026-12-29 through web search summaries:
+
+- NIH RePORTER: at most one request per second, with large jobs at night or on weekends (US Eastern).
+- NCBI E-utilities: at most three requests per second without a key. NCBI asks that contact details be
+  registered with it as well as sent.
+- NSF Awards and USAspending: no numeric limit was found.
+
+## 7. What real papers showed
+
+Extraction and award checks (without screening) were run on 21 open-access PNAS papers from 2022 to 2024.
+This was a check for defects, not a measurement of accuracy, which is SC-004.
+
+- Publishers sometimes tag the wrong funder, put two numbers in one tag, or cut off the last digits. The
+  form of a number therefore outweighs its tag, and cut-off numbers join their complete form.
+- Awards to a lead institution elsewhere, common for multi-university and shared-facility awards, stay
+  "ambiguous" because nobody on the paper matches the record. This is intended: a person should decide.
+- Statistics in footnotes, patent numbers and funders named in an earlier sentence caused false references.
+  Each was fixed with a regression test.
+- Seven minutes were needed for 21 papers, mostly waiting on award sources and the rate limit.

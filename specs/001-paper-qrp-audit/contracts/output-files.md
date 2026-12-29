@@ -4,7 +4,7 @@ All output is under `paper_audits/`, which git ignores.
 
 | Path | Content |
 |------|---------|
-| `<UTC time>-<PMCID>.md` | One audit |
+| `<UTC time>-<PMCID>.md` | One audit. `-2`, `-3` and so on is added if the name is taken |
 | `run-<run_id>.md` | One run summary |
 | `.cache/` | Downloaded papers, saved responses and run state |
 

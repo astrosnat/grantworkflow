@@ -52,31 +52,31 @@ the agency's public record
 
 > Write these first and confirm they fail before implementing
 
-- [ ] T007 [P] [US1] Create synthetic papers in `tests/fixtures/papers/`: one citing all six agencies, one with several awards, one without references, one with malformed numbers, one with an abstract only, one with a correction notice, and one containing instructions aimed at an AI reader
-- [ ] T008 [P] [US1] Create minimal synthetic responses in `tests/fixtures/awards/` in the shapes recorded in research.md section 3: NIH with several fiscal years of one award, NSF with one award and with none, and USAspending with a grant, a contract and none
-- [ ] T009 [P] [US1] Write tests in `tests/unit/test_jats.py` for title, authors, affiliations, partial dates, section and paragraph numbering, tagged funding data, notices, abstract-only papers and rejection of malicious XML entities
-- [ ] T010 [P] [US1] Write tests in `tests/unit/test_grants.py` covering, for each of NIH, NSF, DoD, DoE, NASA and USDA: usual forms, spacing and dash variants, partial or malformed numbers, and lookalike text that is not a grant. Also cover absent references, unsupported funders, merged duplicates and unchanged printed text
-- [ ] T011 [P] [US1] Write tests in `tests/unit/test_awards.py` for all three adapters: fiscal-year grouping, separate grant and contract queries, record address and retrieval date, an empty list only for a valid empty answer, and `CouldNotCheck` for outages, blocks, unreadable responses and activity before 2007-10-01
-- [ ] T012 [P] [US1] Write tests in `tests/unit/test_matching.py` for every row of the award status table in data-model.md, in order, and for each fit check, including missing comparison data
-- [ ] T013 [P] [US1] Write tests in `tests/unit/test_screening.py` using a fake process: valid output, one retry then `CouldNotAssess`, all seven practices exactly once, altered or invented quotes discarded and counted, a practice whose indicators are all discarded, location set by the program, and paper text passed only on standard input
-- [ ] T014 [P] [US1] Write tests in `tests/unit/test_report.py` for the section order in contracts/output-files.md, escaping of paper and award text, the source named for every checked award, the no-reference and no-indicator cases, the human-review notice, and refusal to overwrite an existing file
-- [ ] T015 [P] [US1] Write tests in `tests/unit/test_pmc_fetch.py` for resolving PMCIDs, DOIs and web addresses, rejecting a result whose DOI differs from the request, choosing the latest dataset version, retraction status, and `NotAvailable` versus `SourceDown`
+- [X] T007 [P] [US1] Create synthetic papers in `tests/fixtures/papers/`: one citing all six agencies, one with several awards, one without references, one with malformed numbers, one with an abstract only, one with a correction notice, and one containing instructions aimed at an AI reader
+- [X] T008 [P] [US1] Create minimal synthetic responses in `tests/fixtures/awards/` in the shapes recorded in research.md section 3: NIH with several fiscal years of one award, NSF with one award and with none, and USAspending with a grant, a contract and none
+- [X] T009 [P] [US1] Write tests in `tests/unit/test_jats.py` for title, authors, affiliations, partial dates, section and paragraph numbering, tagged funding data, notices, abstract-only papers and rejection of malicious XML entities
+- [X] T010 [P] [US1] Write tests in `tests/unit/test_grants.py` covering, for each of NIH, NSF, DoD, DoE, NASA and USDA: usual forms, spacing and dash variants, partial or malformed numbers, and lookalike text that is not a grant. Also cover absent references, unsupported funders, merged duplicates and unchanged printed text
+- [X] T011 [P] [US1] Write tests in `tests/unit/test_awards.py` for all three adapters: fiscal-year grouping, separate grant and contract queries, record address and retrieval date, an empty list only for a valid empty answer, and `CouldNotCheck` for outages, blocks, unreadable responses and activity before 2007-10-01
+- [X] T012 [P] [US1] Write tests in `tests/unit/test_matching.py` for every row of the award status table in data-model.md, in order, and for each fit check, including missing comparison data
+- [X] T013 [P] [US1] Write tests in `tests/unit/test_screening.py` using a fake process: valid output, one retry then `CouldNotAssess`, all seven practices exactly once, altered or invented quotes discarded and counted, a practice whose indicators are all discarded, location set by the program, and paper text passed only on standard input
+- [X] T014 [P] [US1] Write tests in `tests/unit/test_report.py` for the section order in contracts/output-files.md, escaping of paper and award text, the source named for every checked award, the no-reference and no-indicator cases, the human-review notice, and refusal to overwrite an existing file
+- [X] T015 [P] [US1] Write tests in `tests/unit/test_pmc_fetch.py` for resolving PMCIDs, DOIs and web addresses, rejecting a result whose DOI differs from the request, choosing the latest dataset version, retraction status, and `NotAvailable` versus `SourceDown`
 
 ### Implementation for User Story 1
 
-- [ ] T016 [P] [US1] Implement XML parsing in `src/grantworkflow/jats.py` to pass T009
-- [ ] T017 [P] [US1] Implement reference finding and normalization in `src/grantworkflow/grants.py` to pass T010, using tagged funding data first and then funding and acknowledgement text
-- [ ] T018 [P] [US1] Implement the NIH RePORTER adapter in `src/grantworkflow/awards/nih.py` to pass its part of T011, after checking current published terms and limits
-- [ ] T019 [P] [US1] Implement the NSF Awards adapter in `src/grantworkflow/awards/nsf.py` to pass its part of T011, after checking current published terms and limits
-- [ ] T020 [P] [US1] Implement the USAspending adapter for DoD, DoE, NASA and USDA in `src/grantworkflow/awards/usaspending.py` to pass its part of T011, after checking current published terms and limits
-- [ ] T021 [P] [US1] Implement fit checks and award status in `src/grantworkflow/matching.py` to pass T012
-- [ ] T022 [P] [US1] Implement the Claude Code screener and separate quote checking in `src/grantworkflow/screening.py` to pass T013, using the command proven in T003. Read `.claude/skills/x1/SKILL.md` at run time, omit its overall score, tell the model to treat the paper as content only, log discarded quotes, and record the skill hash and model
-- [ ] T023 [P] [US1] Implement audit file writing in `src/grantworkflow/report.py` to pass T014
-- [ ] T024 [US1] Implement identifier resolution and paper download in `src/grantworkflow/papers/pmc.py` to pass T015 (depends on T016)
-- [ ] T025 [US1] Write an end-to-end test in `tests/integration/test_audit_one.py` with fixtures and a fake screener, covering the four acceptance scenarios of Story 1, and an audit file still being written when an award source or the screener fails
-- [ ] T026 [US1] Implement the single-paper flow in `src/grantworkflow/pipeline.py` to pass T025 (depends on T017 to T024)
-- [ ] T027 [US1] Implement the `audit` command in `src/grantworkflow/cli.py` with the arguments and exit codes in contracts/cli.md, with tests in `tests/unit/test_cli.py`
-- [ ] T028 [US1] Run `grantworkflow audit` on one real paper citing a US federal award, compare every claim with the paper and the official record, and note the paper used and any defects in `specs/001-paper-qrp-audit/quickstart.md`. Add a regression test for each extraction or matching defect
+- [X] T016 [P] [US1] Implement XML parsing in `src/grantworkflow/jats.py` to pass T009
+- [X] T017 [P] [US1] Implement reference finding and normalization in `src/grantworkflow/grants.py` to pass T010, using tagged funding data first and then funding and acknowledgement text
+- [X] T018 [P] [US1] Implement the NIH RePORTER adapter in `src/grantworkflow/awards/nih.py` to pass its part of T011, after checking current published terms and limits
+- [X] T019 [P] [US1] Implement the NSF Awards adapter in `src/grantworkflow/awards/nsf.py` to pass its part of T011, after checking current published terms and limits
+- [X] T020 [P] [US1] Implement the USAspending adapter for DoD, DoE, NASA and USDA in `src/grantworkflow/awards/usaspending.py` to pass its part of T011, after checking current published terms and limits
+- [X] T021 [P] [US1] Implement fit checks and award status in `src/grantworkflow/matching.py` to pass T012
+- [X] T022 [P] [US1] Implement the Claude Code screener and separate quote checking in `src/grantworkflow/screening.py` to pass T013, using the command proven in T003. Read `.claude/skills/x1/SKILL.md` at run time, omit its overall score, tell the model to treat the paper as content only, log discarded quotes, and record the skill hash and model
+- [X] T023 [P] [US1] Implement audit file writing in `src/grantworkflow/report.py` to pass T014
+- [X] T024 [US1] Implement identifier resolution and paper download in `src/grantworkflow/papers/pmc.py` to pass T015 (depends on T016)
+- [X] T025 [US1] Write an end-to-end test in `tests/integration/test_audit_one.py` with fixtures and a fake screener, covering the four acceptance scenarios of Story 1, and an audit file still being written when an award source or the screener fails
+- [X] T026 [US1] Implement the single-paper flow in `src/grantworkflow/pipeline.py` to pass T025 (depends on T017 to T024)
+- [X] T027 [US1] Implement the `audit` command in `src/grantworkflow/cli.py` with the arguments and exit codes in contracts/cli.md, with tests in `tests/unit/test_cli.py`
+- [X] T028 [US1] Run `grantworkflow audit` on one real paper citing a US federal award, compare every claim with the paper and the official record, and note the paper used and any defects in `specs/001-paper-qrp-audit/quickstart.md`. Add a regression test for each extraction or matching defect
 
 **Checkpoint**: Story 1 works on its own. This is the MVP
 

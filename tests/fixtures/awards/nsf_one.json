@@ -1,0 +1,26 @@
+{
+  "response": {
+    "award": [
+      {
+        "id": "2190001",
+        "title": "Materials for giving",
+        "agency": "NSF",
+        "awardeeName": "Example State University",
+        "startDate": "06/01/2021",
+        "expDate": "05/31/2025",
+        "pdPIName": "Ada Example",
+        "pi": [
+          "Ada Example ada@example.org"
+        ],
+        "coPDPI": [
+          "Boris De La Sample (Former) boris@example.org"
+        ]
+      }
+    ],
+    "metadata": {
+      "offset": 0,
+      "rpp": 25,
+      "totalCount": 1
+    }
+  }
+}

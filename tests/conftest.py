@@ -3,11 +3,17 @@
 import os
 import socket
 import subprocess
+from datetime import UTC, datetime
 from pathlib import Path
 
+import httpx
 import pytest
 
+from grantworkflow.http import HttpClient
+from grantworkflow.jats import parse_article
+
 FIXTURES = Path(__file__).parent / "fixtures"
+NOW = datetime(2026, 12, 29, 9, 30, tzinfo=UTC)
 
 
 class LiveAccessError(BaseException):
@@ -61,3 +67,33 @@ def load_fixture():
         return (FIXTURES / relative_path).read_bytes()
 
     return load
+
+
+@pytest.fixture
+def paper(load_fixture):
+    """Return a function that parses a fixture paper by name."""
+
+    def parse(name: str):
+        return parse_article(
+            load_fixture(f"papers/{name}.xml"),
+            pmcid="PMC9000001",
+            version=1,
+            source_url="https://pmc.ncbi.nlm.nih.gov/articles/PMC9000001/",
+        )
+
+    return parse
+
+
+@pytest.fixture
+def make_http(tmp_path_factory):
+    """Return a function that builds a client, with its own cache, answering through `handler(request)`."""
+
+    def build(handler):
+        return HttpClient(
+            tmp_path_factory.mktemp("cache"),
+            transport=httpx.MockTransport(handler),
+            sleep=lambda seconds: None,
+            now=lambda: NOW,
+        )
+
+    return build

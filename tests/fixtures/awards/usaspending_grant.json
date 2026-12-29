@@ -1,0 +1,19 @@
+{
+  "spending_level": "awards",
+  "limit": 100,
+  "results": [
+    {
+      "Award ID": "W911NF2119001",
+      "Recipient Name": "EXAMPLE STATE UNIV",
+      "Start Date": "2021-01-01",
+      "End Date": "2024-12-31",
+      "Awarding Agency": "Department of Defense",
+      "Description": "SCENT RESEARCH",
+      "generated_internal_id": "ASST_NON_W911NF2119001_097"
+    }
+  ],
+  "page_metadata": {
+    "page": 1,
+    "hasNext": false
+  }
+}
