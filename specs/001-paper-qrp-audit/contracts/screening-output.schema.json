@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "QRP screening output",
   "description": "The program additionally checks that each practice appears exactly once, and that indicators are present only when the result is 'indicator found'.",
   "type": "object",

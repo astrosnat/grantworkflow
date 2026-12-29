@@ -21,9 +21,9 @@ claims. No automated test may contact a live portal or Claude.
 
 **Purpose**: A working project, and proof that the riskiest assumption holds
 
-- [ ] T001 Create `pyproject.toml` (Python >=3.12, runtime dependencies httpx and defusedxml, dev dependency pytest, `src` layout, console script `grantworkflow = grantworkflow.cli:main`), plus `src/grantworkflow/__init__.py`, `src/grantworkflow/papers/__init__.py` and `src/grantworkflow/awards/__init__.py`, then run `uv sync` and keep `uv.lock`
-- [ ] T002 [P] Create `tests/conftest.py` with a fixture loader and a guard that fails any test attempting a real network connection or starting the `claude` program
-- [ ] T003 Trial the Claude Code call with one short synthetic paper, using the flags in research.md section 4 and `contracts/screening-output.schema.json`. Confirm on Windows that `--tools ""` leaves no tools available, that the paper is read from standard input, and that output matches the schema. Record the working command, the output's shape and the usage consumed in `specs/001-paper-qrp-audit/research.md`
+- [X] T001 Create `pyproject.toml` (Python >=3.12, runtime dependencies httpx and defusedxml, dev dependency pytest, `src` layout, console script `grantworkflow = grantworkflow.cli:main`), plus `src/grantworkflow/__init__.py`, `src/grantworkflow/papers/__init__.py` and `src/grantworkflow/awards/__init__.py`, then run `uv sync` and keep `uv.lock`
+- [X] T002 [P] Create `tests/conftest.py` with a fixture loader and a guard that fails any test attempting a real network connection or starting the `claude` program
+- [X] T003 Trial the Claude Code call with one short synthetic paper, using the flags in research.md section 4 and `contracts/screening-output.schema.json`. Confirm on Windows that `--tools ""` leaves no tools available, that the paper is read from standard input, and that output matches the schema. Record the working command, the output's shape and the usage consumed in `specs/001-paper-qrp-audit/research.md`
 
 **Checkpoint**: If T003 fails, stop and revise research.md section 4 before building the screener
 
