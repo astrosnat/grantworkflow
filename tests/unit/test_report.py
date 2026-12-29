@@ -197,3 +197,11 @@ def test_file_is_utf8(paper, tmp_path):
 @pytest.mark.parametrize("title", [None, ""])
 def test_missing_title(paper, title):
     assert "not stated" in render_audit(replace(paper("all_agencies"), title=title), (), screening(), NOW)
+
+
+def test_long_award_description_is_shortened(paper):
+    award = replace(AWARD, title="BUGS &#39;INHERIT&#39; BACTERIA " + "WORD " * 200)
+    reference = REFERENCE.with_result(AwardStatus.VERIFIED, awards=(award,))
+    text = render_audit(paper("all_agencies"), (reference,), screening(), NOW)
+    [line] = [x for x in text.splitlines() if x.startswith("- **Award title**")]
+    assert "BUGS 'INHERIT' BACTERIA" in line and "shortened" in line and len(line) < 350

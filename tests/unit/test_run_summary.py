@@ -1,6 +1,5 @@
 import re
-
-import pytest
+from dataclasses import replace
 
 from conftest import NOW
 from grantworkflow.models import Criteria, ItemOutcome, Run, RunItem
@@ -63,11 +62,14 @@ def test_single_paper():
     assert "**Paper requested**: 10.9999/a" in text and "Query" not in text
 
 
-def test_file_is_never_overwritten(tmp_path):
-    path = write_summary(tmp_path / "audits", RUN)
+def test_a_run_updates_its_own_summary(tmp_path):
+    unfinished = replace(RUN, finished_at=None)
+    path = write_summary(tmp_path / "audits", unfinished)
     assert path.name == "run-20261229T093000Z.md"
-    with pytest.raises(FileExistsError):
-        write_summary(tmp_path / "audits", RUN)
+    assert "INCOMPLETE" in path.read_text("utf-8")
+    assert write_summary(tmp_path / "audits", RUN) == path
+    assert "INCOMPLETE" not in path.read_text("utf-8")
+    assert [p.name for p in path.parent.iterdir()] == [path.name]
 
 
 def test_new_fields_survive_saving():

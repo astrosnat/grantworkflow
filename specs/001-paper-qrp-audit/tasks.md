@@ -113,14 +113,14 @@ the evidence for each claim and list every incomplete check
 
 ### Tests for User Story 3
 
-- [ ] T035 [P] [US3] Write tests in `tests/integration/test_review.py` for the three acceptance scenarios of Story 3, and for every gap in a run appearing in both the audit file and the summary
-- [ ] T036 [P] [US3] Write tests in `tests/integration/test_resume.py` for resuming only pending papers, keeping finished files unchanged, an unknown run, a finished run, and an interruption between writing a file and saving state
+- [X] T035 [P] [US3] Write tests in `tests/integration/test_review.py` for the three acceptance scenarios of Story 3, and for every gap in a run appearing in both the audit file and the summary
+- [X] T036 [P] [US3] Write tests in `tests/integration/test_resume.py` for resuming only pending papers, keeping finished files unchanged, an unknown run, a finished run, and an interruption between writing a file and saving state
 
 ### Implementation for User Story 3
 
-- [ ] T037 [US3] Extend `src/grantworkflow/report.py` to pass T035: full "Checks Not Completed" reasons, notices, links from summary to audit files, and visible marking of incomplete runs
-- [ ] T038 [US3] Implement resuming in `src/grantworkflow/pipeline.py` to pass T036
-- [ ] T039 [US3] Implement the `resume` command in `src/grantworkflow/cli.py`, extending `tests/unit/test_cli.py`
+- [X] T037 [US3] Extend `src/grantworkflow/report.py` to pass T035: full "Checks Not Completed" reasons, notices, links from summary to audit files, and visible marking of incomplete runs
+- [X] T038 [US3] Implement resuming in `src/grantworkflow/pipeline.py` to pass T036
+- [X] T039 [US3] Implement the `resume` command in `src/grantworkflow/cli.py`, extending `tests/unit/test_cli.py`
 
 **Checkpoint**: All stories work
 

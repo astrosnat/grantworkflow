@@ -8,7 +8,14 @@ from types import SimpleNamespace
 import pytest
 
 from conftest import NOW
-from grantworkflow.models import CouldNotAssess, Location, Practice, PracticeOutcome, RawScreening
+from grantworkflow.models import (
+    CouldNotAssess,
+    Location,
+    Practice,
+    PracticeOutcome,
+    RawScreening,
+    ScreenerUnavailable,
+)
 from grantworkflow.screening import OUTPUT_SCHEMA, ClaudeScreener, check_quotes
 
 CONTRACTS = Path(__file__).parents[2] / "specs/001-paper-qrp-audit/contracts"
@@ -130,7 +137,7 @@ BAD = {
     ),
     "wrong shape": reply("text"),
     "no structured output": reply(results(), structured_output=None),
-    "error flag": reply(results(), is_error=True, result="Usage limit reached"),
+    "error flag": reply(results(), is_error=True, result="Execution error"),
     "exit code": reply(results(), code=1),
     "not json": SimpleNamespace(returncode=0, stdout=b"oops", stderr=b""),
     "timeout": subprocess.TimeoutExpired("claude", 1),
@@ -150,15 +157,41 @@ def test_bad_answer_is_retried_once(skill, paper, bad):
 
 def test_failure_message_is_passed_on(skill, paper):
     run = FakeRun(BAD["error flag"])
-    with pytest.raises(CouldNotAssess, match="Usage limit reached"):
+    with pytest.raises(CouldNotAssess, match="Execution error"):
         screener(skill, run).screen(paper("all_agencies"))
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        "Usage limit reached",
+        "You've hit your limit · resets 3pm",
+        "You've hit your weekly limit",
+        "Invalid API key · Please run /login",
+        "Credit balance is too low",
+    ],
+)
+def test_message_that_affects_every_paper_stops_the_run(skill, paper, message):
+    run = FakeRun(reply(results(), is_error=True, code=1, result=message))
+    with pytest.raises(ScreenerUnavailable) as error:
+        screener(skill, run).screen(paper("all_agencies"))
+    assert message in error.value.reason
+    assert len(run.calls) == 1
+
+
+@pytest.mark.parametrize("message", ["Prompt is too long", "Reached maximum budget ($2)"])
+def test_problem_with_one_paper_does_not_stop_the_run(skill, paper, message):
+    run = FakeRun(reply(results(), is_error=True, result=message))
+    with pytest.raises(CouldNotAssess) as error:
+        screener(skill, run).screen(paper("all_agencies"))
+    assert not isinstance(error.value, ScreenerUnavailable)
 
 
 def test_missing_program_or_skill(skill, paper, tmp_path):
     run = FakeRun(FileNotFoundError("claude"))
-    with pytest.raises(CouldNotAssess):
+    with pytest.raises(ScreenerUnavailable):
         screener(skill, run).screen(paper("all_agencies"))
-    with pytest.raises(CouldNotAssess, match="skill"):
+    with pytest.raises(ScreenerUnavailable, match="skill"):
         screener(tmp_path / "missing.md", FakeRun(reply(results()))).screen(paper("all_agencies"))
 
 

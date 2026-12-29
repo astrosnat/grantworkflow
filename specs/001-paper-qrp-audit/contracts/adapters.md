@@ -26,6 +26,8 @@ These boundaries let a source, an agency or the screening engine change without 
 - `screen(paper) -> RawScreening`: the answer before its quotes are checked
 - Raises `CouldNotAssess(reason)` when the engine fails or its output does not match
   [screening-output.schema.json](screening-output.schema.json) after one retry.
+- Raises `ScreenerUnavailable(reason)`, a kind of `CouldNotAssess`, when other papers would fail too, for
+  example at a usage limit. The run then stops and can be resumed.
 - Quote checking (`check_quotes(raw, paper) -> Screening`) happens outside the screener, so it applies to
   any engine.
 - Author names, affiliations, acknowledgments and funding are not sent to the screener, because they should

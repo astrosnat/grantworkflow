@@ -1,6 +1,6 @@
 # Quickstart: Paper QRP Audit with Award Linking
 
-`audit` and `run` work. `resume` does not exist until Phase 5 is implemented.
+All commands work. See `contracts/cli.md` for every option.
 
 ## Requirements
 
@@ -54,3 +54,6 @@ needless "Main text" prefix. Whether the four indicators deserve attention is fo
 ```powershell
 uv run grantworkflow resume <run_id>
 ```
+
+The run ID is in the name of the summary file, which is marked "INCOMPLETE". Finished audits are kept. Press
+Ctrl+C to stop a run yourself.

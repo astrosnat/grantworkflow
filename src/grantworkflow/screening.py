@@ -24,6 +24,7 @@ from grantworkflow.models import (
     PracticeResult,
     QRPIndicator,
     RawScreening,
+    ScreenerUnavailable,
     Screening,
     Severity,
 )
@@ -33,6 +34,11 @@ logger = logging.getLogger(__name__)
 TIMEOUT = 600  # seconds
 MAX_COST = "2"  # US dollars at list price, per attempt
 MIN_QUOTE = 12  # characters; anything shorter could match by accident
+# Messages that mean no paper can be screened for now, such as "You've hit your limit".
+_UNAVAILABLE = re.compile(
+    r"usage limit|rate limit|limit reached|hit your .*limit|/login|not logged in|credit balance",
+    re.IGNORECASE,
+)
 _NOT_SENT = re.compile(r"acknowledg|funding|footnotes", re.IGNORECASE)
 
 _INDICATOR = {
@@ -103,7 +109,10 @@ Rules for indicators:
 
 class Screener(Protocol):
     def screen(self, paper: Paper) -> RawScreening:
-        """Raises CouldNotAssess when there is no usable answer."""
+        """Raises CouldNotAssess when there is no usable answer for this paper.
+
+        Raises ScreenerUnavailable when other papers would fail too.
+        """
 
 
 class ClaudeScreener:
@@ -125,7 +134,9 @@ class ClaudeScreener:
             skill = self.skill_path.read_bytes()
             prompt = skill.decode("utf-8") + _TASK
         except (OSError, UnicodeDecodeError):
-            raise CouldNotAssess(f"The screening skill could not be read: {self.skill_path}") from None
+            raise ScreenerUnavailable(
+                f"The screening skill could not be read: {self.skill_path}"
+            ) from None
 
         problem = None
         for _ in range(2):
@@ -133,6 +144,8 @@ class ClaudeScreener:
                 results, model = self._ask(prompt, _as_text(paper))
             except _BadAnswer as error:
                 problem = str(error)
+                if _UNAVAILABLE.search(problem):
+                    raise ScreenerUnavailable(f"Claude Code cannot continue: {problem}") from None
                 logger.warning("Screening attempt for %s failed: %s", paper.pmcid, problem)
             else:
                 return RawScreening(results, hashlib.sha256(skill).hexdigest(), model, self._now())
@@ -170,7 +183,7 @@ class ClaudeScreener:
             except subprocess.TimeoutExpired:
                 raise _BadAnswer(f"no answer within {TIMEOUT} seconds") from None
             except OSError as error:
-                raise CouldNotAssess(f"Claude Code could not be started: {error}") from None
+                raise ScreenerUnavailable(f"Claude Code could not be started: {error}") from None
         return _read_answer(done)
 
 

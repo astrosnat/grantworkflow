@@ -11,7 +11,14 @@ from grantworkflow.awards.nih import NihReporter
 from grantworkflow.awards.nsf import NsfAwards
 from grantworkflow.awards.usaspending import UsaSpending
 from grantworkflow.http import HttpClient
-from grantworkflow.models import Criteria, ItemOutcome, Run, RunItem, SourceDown
+from grantworkflow.models import (
+    Criteria,
+    ItemOutcome,
+    Run,
+    RunItem,
+    ScreenerUnavailable,
+    SourceDown,
+)
 from grantworkflow.papers.pmc import (
     SOURCES,
     InvalidIdentifier,
@@ -19,7 +26,14 @@ from grantworkflow.papers.pmc import (
     PmcSource,
     parse_identifier,
 )
-from grantworkflow.pipeline import audit_paper, finish_run, start_audit, start_run
+from grantworkflow.pipeline import (
+    UnknownRun,
+    audit_paper,
+    finish_run,
+    resume_run,
+    start_audit,
+    start_run,
+)
 from grantworkflow.screening import ClaudeScreener
 
 OUTPUT_DIR = Path("paper_audits")
@@ -61,6 +75,8 @@ def _parser() -> argparse.ArgumentParser:
         command.add_argument(
             "--model", help="Claude model to use (default: your Claude Code setting)"
         )
+    resume = commands.add_parser("resume", help="continue a run that stopped")
+    resume.add_argument("run_id", help="the ID in the name of the run summary file")
     return parser
 
 
@@ -115,24 +131,32 @@ def main(argv: list[str] | None = None) -> int:
     )
     try:
         if criteria:
-            run = start_run(criteria, [PmcSource(http, name) for name in criteria.sources], STATE_DIR)
+            sources = [PmcSource(http, name) for name in criteria.sources]
+            run = start_run(criteria, sources, STATE_DIR, model=arguments.model)
+        elif arguments.command == "audit":
+            run = start_audit(arguments.paper, STATE_DIR, model=arguments.model)
         else:
-            run = start_audit(arguments.paper, STATE_DIR)
-        return _process(run, http, arguments.model)
-    except InvalidQuery as error:
+            run = resume_run(arguments.run_id, OUTPUT_DIR, STATE_DIR)
+            if run.finished_at:
+                print(f"Run {run.run_id} has already finished.", file=sys.stderr)
+        return _process(run, http)
+    except (InvalidQuery, UnknownRun) as error:
         print(error, file=sys.stderr)
         return INVALID
     except SourceDown as error:
         print(f"No source could be searched. {error.reason}", file=sys.stderr)
         return CANNOT_START
+    except KeyboardInterrupt:
+        print("Stopped before any paper was processed.", file=sys.stderr)
+        return CANNOT_START
     finally:
         http.close()
 
 
-def _process(run: Run, http: HttpClient, model: str | None) -> int:
+def _process(run: Run, http: HttpClient) -> int:
     source = PmcSource(http)
     award_sources = [NihReporter(http), NsfAwards(http), UsaSpending(http)]
-    screener = ClaudeScreener(SKILL, model=model)
+    screener = ClaudeScreener(SKILL, model=run.model)
 
     def audit(item: RunItem) -> RunItem:
         return audit_paper(
@@ -142,12 +166,26 @@ def _process(run: Run, http: HttpClient, model: str | None) -> int:
             award_sources=award_sources,
             screener=screener,
             output_dir=OUTPUT_DIR,
+            run_id=run.run_id,
         )
 
-    logging.info("Run %s: %d paper(s) to audit", run.run_id, len(run.pending()))
-    summary = finish_run(
-        run, audit, OUTPUT_DIR, STATE_DIR, on_done=lambda item: print(_describe(item), flush=True)
-    )
-    print(summary.as_posix())
+    if not run.finished_at:
+        logging.info("Run %s: %d paper(s) to audit", run.run_id, len(run.pending()))
+        try:
+            finish_run(
+                run,
+                audit,
+                OUTPUT_DIR,
+                STATE_DIR,
+                on_done=lambda item: print(_describe(item), flush=True),
+            )
+        except (KeyboardInterrupt, ScreenerUnavailable, OSError) as error:
+            print(
+                f"Stopped. {error}\nFinished audits are kept. To continue:\n"
+                f"  uv run grantworkflow resume {run.run_id}",
+                file=sys.stderr,
+            )
+            return CANNOT_START
+    print((OUTPUT_DIR / f"run-{run.run_id}.md").as_posix())
     complete = all(item.outcome is ItemOutcome.AUDITED for item in run.items)
     return OK if complete and not run.problems else INCOMPLETE

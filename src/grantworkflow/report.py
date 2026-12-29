@@ -1,6 +1,9 @@
 """Write audit files. The layout is fixed in contracts/output-files.md."""
 
+import html
+import os
 import re
+import textwrap
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
@@ -14,7 +17,9 @@ from grantworkflow.models import (
     Practice,
     PracticeOutcome,
     Run,
+    RunItem,
     Screening,
+    Severity,
 )
 
 _NOT_STATED = "not stated"
@@ -27,6 +32,11 @@ def _safe(text: object) -> str:
     # Marks that matter only at the start of a line.
     line = re.sub(r"^([-+=])", r"\\\1", line)
     return re.sub(r"^(\d+)([.)])(?=\s|$)", r"\1\\\2", line)
+
+
+def _short(title: str | None) -> str | None:
+    """USAspending gives a full description, with HTML codes, in place of a title."""
+    return title and textwrap.shorten(html.unescape(title), 300, placeholder=" [shortened]")
 
 
 def _stamp(moment: datetime) -> str:
@@ -45,8 +55,32 @@ def find_gaps(references: Sequence[GrantReference], screening: Screening) -> lis
     return gaps
 
 
+def review_notes(
+    paper: Paper, references: Sequence[GrantReference], screening: Screening
+) -> str | None:
+    """A short list of what a person should look at, for the run summary."""
+    notes = ["RETRACTED"] if paper.retracted else []
+    notes += paper.notices
+    severities = [i.severity for r in screening.results for i in r.indicators]
+    if severities:
+        parts = [f"{severities.count(s)} {s}" for s in Severity if s in severities]
+        notes.append(f"{_count(len(severities), 'QRP indicator')} ({', '.join(parts)})")
+    ambiguous = sum(r.status is AwardStatus.AMBIGUOUS for r in references)
+    if ambiguous:
+        notes.append(_count(ambiguous, "ambiguous award"))
+    return "; ".join(notes) or None
+
+
+def _count(number: int, thing: str) -> str:
+    return f"{number} {thing}" + ("" if number == 1 else "s")
+
+
 def render_audit(
-    paper: Paper, references: Sequence[GrantReference], screening: Screening, audited_at: datetime
+    paper: Paper,
+    references: Sequence[GrantReference],
+    screening: Screening,
+    audited_at: datetime,
+    run_id: str | None = None,
 ) -> str:
     sections = [
         f"# Paper Audit: {_safe(paper.title)}",
@@ -57,7 +91,36 @@ def render_audit(
         *_gaps_section(references, screening),
         *_method_section(screening),
     ]
+    outcome = ItemOutcome.AUDITED
+    if find_gaps(references, screening):
+        outcome = ItemOutcome.AUDITED_WITH_GAPS
+    # Last, so that a file cut short is not mistaken for a complete one. See read_result.
+    sections.append(_bullets([("Result", outcome), ("Run", run_id or "None")]))
     return "\n\n".join(sections) + "\n"
+
+
+def read_result(path: Path, run_id: str) -> RunItem | None:
+    """Rebuild the outcome of a paper from its audit file, if the file belongs to the run."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    ending = re.search(r"^- \*\*Result\*\*: (.+)\n- \*\*Run\*\*: (\S+)\n\Z", text, re.MULTILINE)
+    title = re.search(r"^- \*\*Title\*\*: (.+)$", text, re.MULTILINE)
+    pmcid = re.search(r"^- \*\*PMCID\*\*: (PMC\d+) ", text, re.MULTILINE)
+    if not (ending and title and pmcid and ending[2] == run_id):
+        return None
+    outcome = ItemOutcome(ending[1])
+    # The details were lost with the interruption, but the file has them.
+    note = "Recovered after an interruption. See the audit file"
+    return RunItem(
+        pmcid[1],
+        title=re.sub(r"\\(.)", r"\1", title[1]),
+        outcome=outcome,
+        reason=note if outcome is ItemOutcome.AUDITED_WITH_GAPS else None,
+        audit_file=path.name,
+        review=note,
+    )
 
 
 def _bullets(pairs) -> str:
@@ -126,7 +189,7 @@ def _awards_section(references: Sequence[GrantReference]):
                 [
                     ("Record source", _record(award)),
                     ("Award number", f"{_safe(award.award_number)} ({award.agency})"),
-                    ("Award title", _safe(award.title)),
+                    ("Award title", _safe(_short(award.title))),
                     ("Recipient", _safe(award.recipient)),
                     ("Investigators", _safe(", ".join(award.investigators))),
                     ("Dates", f"{award.start or _NOT_STATED} to {award.end or _NOT_STATED}"),
@@ -199,20 +262,27 @@ def write_audit(
     references: Sequence[GrantReference],
     screening: Screening,
     audited_at: datetime,
+    run_id: str | None = None,
 ) -> Path:
     """Write a new file. An existing file is never opened for writing."""
-    text = render_audit(paper, references, screening, audited_at)
+    text = render_audit(paper, references, screening, audited_at, run_id)
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{audited_at.strftime('%Y%m%dT%H%M%SZ')}-{paper.pmcid}"
     attempt = 1
     while True:
         path = folder / (f"{stem}.md" if attempt == 1 else f"{stem}-{attempt}.md")
         try:
-            with path.open("x", encoding="utf-8", newline="\n") as file:
-                file.write(text)
-            return path
+            file = path.open("xb")
         except FileExistsError:
             attempt += 1
+            continue
+        try:
+            with file:
+                file.write(text.encode("utf-8"))
+        except BaseException:
+            path.unlink()  # this call created it, and it is incomplete
+            raise
+        return path
 
 
 # --- Run summary ----------------------------------------------------------------
@@ -241,13 +311,20 @@ def render_summary(run: Run) -> str:
             _safe(", ".join(item.source_names)),
             str(item.outcome),
             _safe(item.reason or "None"),
+            _safe(item.review or "None"),
             f"[{item.audit_file}]({item.audit_file})" if item.audit_file else "None",
         ]
         for item in run.items
     ]
-    header = ["Paper", "Title", "Found through", "Outcome", "Reason", "Audit file"]
-    sections = [
-        f"# Run Summary: {run.run_id}",
+    header = ["Paper", "Title", "Found through", "Outcome", "Reason", "For review", "Audit file"]
+    sections = [f"# Run Summary: {run.run_id}"]
+    if not run.finished_at:
+        waiting = f"{len(run.pending())} of {len(run.items)}"
+        sections.append(
+            f"> **INCOMPLETE**: {waiting} papers were not processed when this was written. If the run"
+            f" has stopped, continue it with `uv run grantworkflow resume {run.run_id}`."
+        )
+    sections += [
         "> Automated screening for human review. Indicators are not findings of misconduct.",
         "## Search Criteria",
         _bullets([*asked, ("Started", _stamp(run.started_at)), ("Finished", finished)]),
@@ -264,8 +341,11 @@ def render_summary(run: Run) -> str:
 
 
 def write_summary(folder: Path, run: Run) -> Path:
+    """Write or update the summary. Its name belongs to this run alone."""
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"run-{run.run_id}.md"
-    with path.open("x", encoding="utf-8", newline="\n") as file:
-        file.write(render_summary(run))
+    # Written aside and moved, so an interruption cannot leave half a file.
+    temporary = path.with_suffix(".partial")
+    temporary.write_bytes(render_summary(run).encode("utf-8"))
+    os.replace(temporary, path)
     return path

@@ -1,7 +1,13 @@
 import pytest
 
 from grantworkflow import cli
-from grantworkflow.models import ItemOutcome, RunItem, SearchResult, SourceDown
+from grantworkflow.models import (
+    ItemOutcome,
+    RunItem,
+    ScreenerUnavailable,
+    SearchResult,
+    SourceDown,
+)
 from grantworkflow.papers.pmc import InvalidQuery
 
 
@@ -191,3 +197,62 @@ def test_invalid_run_arguments_exit_2(project, audited, search, arguments):
         cli.main(["run", *arguments])
     assert stop.value.code == 2
     assert asked == []
+
+
+# --- resume ---
+
+
+@pytest.fixture
+def stopped(project, monkeypatch, search, capsys):
+    """A run of two papers that stopped during the second. Returns its exit code, id and messages."""
+
+    def stop(error):
+        def fake(identifier, **options):
+            if identifier == "PMC2":
+                raise error
+            return RunItem(identifier, "T", ("pmc",), ItemOutcome.AUDITED, None, "a.md")
+
+        monkeypatch.setattr(cli, "audit_paper", fake)
+        search("PMC1", "PMC2")
+        code = cli.main(["run", "x", "--model", "opus"])
+        [summary] = project.glob("paper_audits/run-*.md")
+        return code, summary.stem.removeprefix("run-"), capsys.readouterr().err
+
+    return stop
+
+
+@pytest.mark.parametrize(
+    "error", [KeyboardInterrupt(), ScreenerUnavailable("usage limit reached"), OSError("disk full")]
+)
+def test_stopped_run_exits_3_and_says_how_to_continue(stopped, error):
+    code, run_id, messages = stopped(error)
+    assert code == 3
+    assert f"grantworkflow resume {run_id}" in messages
+    assert str(error) in messages
+
+
+def test_resume_processes_the_rest_with_the_same_model(stopped, audited, capsys):
+    _, run_id, _ = stopped(KeyboardInterrupt())
+    calls = audited(ItemOutcome.AUDITED)
+    assert cli.main(["resume", run_id]) == 0
+    [(identifier, options)] = calls
+    assert identifier == "PMC2" and options["run_id"] == run_id
+    assert options["screener"].model == "opus"
+    assert capsys.readouterr().out.splitlines()[-1].endswith(f"run-{run_id}.md")
+
+
+def test_resume_a_finished_run(stopped, audited, capsys):
+    _, run_id, _ = stopped(KeyboardInterrupt())
+    calls = audited(ItemOutcome.AUDITED)
+    cli.main(["resume", run_id])
+    assert cli.main(["resume", run_id]) == 0
+    assert len(calls) == 1
+    assert "already finished" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("run_id", ["20200101T000000Z", "../x"])
+def test_resume_an_unknown_run_exits_2(project, audited, capsys, run_id):
+    calls = audited(ItemOutcome.AUDITED)
+    assert cli.main(["resume", run_id]) == 2
+    assert "run" in capsys.readouterr().err
+    assert calls == []

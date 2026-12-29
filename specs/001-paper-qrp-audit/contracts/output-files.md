@@ -40,7 +40,7 @@ Location, reasoning
 Each check that could not be done, with its reason, or "None"
 
 ## Method
-Skill hash, model, screening time, number of discarded quotes
+Skill hash, model, screening time, number of discarded quotes, result, run ID
 ```
 
 - With no references, the Awards section reads "No reference found".
@@ -50,5 +50,12 @@ Skill hash, model, screening time, number of discarded quotes
 ## Run summary
 
 Search criteria, start and finish times, counts by outcome, then one row per paper considered: identifier,
-title, sources, outcome, reason and a link to its audit file. Sources that failed and search notes, such as how
+title, sources, outcome, reason, points for human review and a link to its audit file. Sources that failed and search notes, such as how
 many papers matched, follow.
+
+The summary is written when the run starts and updated after each paper. Until the run finishes, it is marked
+"INCOMPLETE" and gives the command to continue. Points for review are the number of QRP indicators by severity,
+ambiguous awards, and correction or retraction notices.
+
+The result and run ID are the last lines of an audit file. After an interruption they show that a file is
+complete and belongs to the run, so the paper is not audited twice.

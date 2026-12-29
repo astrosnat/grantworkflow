@@ -94,10 +94,12 @@ rounding, cherry-picking.
 |-------|------|
 | run_id | Start time in UTC, `YYYYMMDDTHHMMSSZ`, with `-2`, `-3` and so on if already taken |
 | criteria | Query, sources, dates and limit. For a single paper, the identifier as given |
-| items | One per paper considered: identifier, outcome, reason, audit file path |
+| items | One per paper considered: identifier, outcome, reason, points for review, audit file path |
+| model | The Claude model requested, if any, so that resuming uses the same one |
 | problems, notes | Sources that failed, and search notes |
 | started_at, finished_at | `finished_at` is empty while incomplete |
 
 **Item outcomes**: `pending` → `audited`, `audited with gaps`, `not retrieved` or `failed`.
 `audited with gaps` means a file exists but screening or an award lookup could not be completed.
-State is saved after every paper. Resuming processes only `pending` items.
+State is saved after every paper. Resuming processes only `pending` items. If the screener becomes unavailable,
+the run stops and the current paper stays `pending`.

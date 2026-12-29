@@ -34,6 +34,10 @@ class CouldNotAssess(AdapterError):
     """Screening could not be completed."""
 
 
+class ScreenerUnavailable(CouldNotAssess):
+    """The screener cannot work on any paper for now, so the run should stop."""
+
+
 # --- Fixed vocabularies --------------------------------------------------------
 
 
@@ -316,6 +320,7 @@ class RunItem:
     outcome: ItemOutcome = ItemOutcome.PENDING
     reason: str | None = None
     audit_file: str | None = None
+    review: str | None = None  # what a person should look at
 
 
 @dataclass
@@ -329,6 +334,7 @@ class Run:
     finished_at: datetime | None = None
     problems: list[str] = field(default_factory=list)  # sources that failed
     notes: list[str] = field(default_factory=list)
+    model: str | None = None  # as requested, so that resuming uses the same one
 
     def pending(self) -> list[RunItem]:
         return [item for item in self.items if item.outcome is ItemOutcome.PENDING]
@@ -348,6 +354,7 @@ class Run:
             finished_at=datetime.fromisoformat(finished) if finished else None,
             problems=data.get("problems", []),
             notes=data.get("notes", []),
+            model=data.get("model"),
             items=[
                 RunItem(
                     **{
