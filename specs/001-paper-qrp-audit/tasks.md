@@ -128,11 +128,11 @@ the evidence for each claim and list every incomplete check
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T040 [P] Update `README.md` with purpose, setup, commands, limits, and the rule that indicators need human review
-- [ ] T041 Follow every step of `specs/001-paper-qrp-audit/quickstart.md` with real services and correct it where it differs. Confirm `git status` shows nothing from `paper_audits/`
+- [X] T040 [P] Update `README.md` with purpose, setup, commands, limits, and the rule that indicators need human review
+- [X] T041 Follow every step of `specs/001-paper-qrp-audit/quickstart.md` with real services and correct it where it differs. Confirm `git status` shows nothing from `paper_audits/`
 - [ ] T042 Measure SC-004: the user labels at least 30 papers covering all six agencies, extraction is compared with the labels, and only the totals are recorded in `specs/001-paper-qrp-audit/accuracy.md`
 - [ ] T043 Measure SC-002, SC-003, SC-005 and SC-007: the user reviews at least 20 audited papers, and only the totals are recorded in `specs/001-paper-qrp-audit/accuracy.md` (after T042, same file)
-- [ ] T044 Fix defects found in T041 to T043 in the affected files under `src/grantworkflow/`, adding a regression test under `tests/unit/` for each extraction or matching defect
+- [ ] T044 Fix defects found in T041 to T043 in the affected files under `src/grantworkflow/`, adding a regression test under `tests/unit/` for each extraction or matching defect. Known from T041: grants from unsupported funders that appear only in the text can be missed, which gives a false "No reference found" (`PMC9982082`, `PMC7293254`)
 
 ---
 
