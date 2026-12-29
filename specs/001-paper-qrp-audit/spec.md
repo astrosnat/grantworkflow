@@ -93,7 +93,7 @@ A researcher reviews a run. They can see what was checked, what could not be che
 
 - **FR-011**: System MUST extract every grant reference in the paper, keeping the text as printed and its location.
 - **FR-012**: System MUST identify the awarding agency for each reference, supporting USDA, DoD, DoE, NIH, NASA and NSF.
-- **FR-013**: System MUST check each supported reference against the agency's official public award record and store the record's identifier or address and the retrieval date.
+- **FR-013**: System MUST check each supported reference against the agency's official public award record, or the agency's record on USAspending.gov, and store the source name, the record's identifier or address, and the retrieval date.
 - **FR-014**: Each reference MUST have exactly one status: "verified", "ambiguous", "not found", "could not be checked" or "agency not supported". A paper without references MUST be marked "no reference found".
 - **FR-015**: When a secondary source is used because an official one is unavailable, the output MUST name it and MUST NOT mark the award "verified".
 
@@ -142,5 +142,5 @@ A researcher reviews a run. They can see what was checked, what could not be che
 
 ### Dependencies
 
-- Public availability of paper sources and of the six agencies' award records.
-- Some agency portals may require a US network location, and the DoD source listed in the planning notes is recorded as down. Until a DoD source is chosen, DoD awards may be marked "could not be checked".
+- Public availability of paper sources and of award records from NIH, NSF and USAspending.gov.
+- DoD, DoE, NASA and USDA awards depend on USAspending.gov. If it is unavailable, they are marked "could not be checked".

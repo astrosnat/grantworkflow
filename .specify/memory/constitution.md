@@ -1,26 +1,27 @@
 <!--
 Sync Impact Report
-- Version change: template (unversioned) → 1.0.0
-- Principles defined (initial set, no renames):
+- Version change: 1.0.0 → 1.1.0 (MINOR: Principle II now defines which records count as official)
+- Reason: maintainer decided on 2026-12-29 that USAspending.gov records can support "verified"
+- Modified principles: II. Authoritative Source Verification (title unchanged)
+- Principles in force:
   - I. Verifiable Evidence (NON-NEGOTIABLE)
   - II. Authoritative Source Verification
   - III. Explicit Uncertainty
   - IV. Tested Extraction and Matching
   - V. Modular, Simple Pipeline
-- Added sections: Data and Access Constraints; Development Workflow and Quality Gates; Governance
+- Added sections: none
 - Removed sections: none
 - Templates:
-  - ✅ .specify/templates/plan-template.md (Constitution Check gates added)
-  - ✅ .specify/templates/tasks-template.md (extraction/matching tests now mandatory)
+  - ✅ .specify/templates/plan-template.md (reviewed for 1.1.0, no change needed)
+  - ✅ .specify/templates/tasks-template.md (reviewed for 1.1.0, no change needed)
   - ✅ .specify/templates/spec-template.md (reviewed, no change needed)
   - ✅ README.md (reviewed, no change needed)
   - ⚠ .claude/skills/speckit-tasks/SKILL.md line 134 still says all tests are optional, which
     conflicts with Principle IV (pending)
   - n/a .specify/templates/commands/ (directory does not exist)
 - Follow-up TODOs:
-  - Principles were inferred from README.md and planning_documents/find_grant_refs.md;
-    maintainer confirmation is pending.
-  - A replacement source for DoD awards is undecided (DTIC grant search noted as down).
+  - Other than the USAspending.gov decision, principles were inferred from README.md and
+    planning_documents/find_grant_refs.md; maintainer confirmation is pending.
 -->
 
 # Grantworkflow Constitution
@@ -42,6 +43,9 @@ back to its source cannot be checked or corrected.
 
 - A reference found in a paper is a candidate until it is checked against an official record from
   the funding agency.
+- An official record is one published by the funding agency, or one the agency submitted to
+  USAspending.gov. Either can support a "verified" result.
+- Every result MUST name the source it was checked against.
 - Agencies in scope are USDA, DoD, DoE, NIH, NASA and NSF. Adding or removing an agency MUST be
   recorded as an amendment to this constitution.
 - A secondary source MAY be used when an official portal is unavailable, but the result MUST name
@@ -113,4 +117,4 @@ stopping the rest of the work.
   clarifications.
 - Compliance MUST be reviewed at each plan's Constitution Check and before each merge to `main`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29
+**Version**: 1.1.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-29

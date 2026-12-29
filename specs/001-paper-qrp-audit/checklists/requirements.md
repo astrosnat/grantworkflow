@@ -33,4 +33,4 @@
 
 - The `x1` skill and the `paper_audits/` location are named because the user specified them.
 - "Feature meets measurable outcomes" means the requirements support the criteria. Nothing is built yet, so no outcome has been measured.
-- Open for planning: a DoD award source, and PNAS automated-access terms.
+- Resolved in planning: DoD awards use USAspending.gov, and PNAS papers come from the PMC open-access dataset.

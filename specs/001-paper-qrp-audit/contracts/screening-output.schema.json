@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "QRP screening output",
+  "description": "The program additionally checks that each practice appears exactly once, and that indicators are present only when the result is 'indicator found'.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "results"
+  ],
+  "properties": {
+    "results": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "practice",
+          "result",
+          "explanation",
+          "indicators"
+        ],
+        "properties": {
+          "practice": {
+            "enum": [
+              "p-hacking",
+              "HARKing",
+              "selective reporting",
+              "optional stopping",
+              "outcome switching",
+              "suspicious rounding",
+              "cherry-picking"
+            ]
+          },
+          "result": {
+            "enum": [
+              "indicator found",
+              "none identified",
+              "could not be assessed",
+              "not applicable"
+            ]
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1
+          },
+          "indicators": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "quote",
+                "reasoning",
+                "severity"
+              ],
+              "properties": {
+                "quote": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reasoning": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "severity": {
+                  "enum": [
+                    "high",
+                    "medium",
+                    "low"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
