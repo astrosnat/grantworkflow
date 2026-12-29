@@ -1,0 +1,3 @@
+We can parse PDFs to find a relevant grant reference and then check against
+Relevant agencies: USDA, DoD, DoE, NIH, NASA, NSF
+relevant portals: portal.nifa.usda.gov (set VPN to US), https://discover.dtic.mil/grant/ (currently down, find another source), https://pamspublic.science.energy.gov/webpamsexternal/interface/awards/awardsearchexternal.aspx, https://report.nih.gov/, https://prosams.nasa.gov/, https://www.nsf.gov/awardsearch/simple-search/
