@@ -20,7 +20,7 @@ def pmc(make_http, load_fixture):
             if fail and fail[0] in str(url):
                 return httpx.Response(fail[1])
             if "esearch" in url.path:
-                return httpx.Response(200, json={"esearchresult": {"idlist": list(ids)}})
+                return httpx.Response(200, json={"esearchresult": {"count": "1", "idlist": list(ids)}})
             if url.path == "/":
                 prefix = url.params["prefix"]
                 known = versions if prefix == "PMC9000001." else ()

@@ -1,6 +1,8 @@
 """Records shared by every stage. See specs/001-paper-qrp-audit/data-model.md."""
 
+import calendar
 import json
+import re
 from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime
 from enum import StrEnum
@@ -259,13 +261,51 @@ class Screening:
 # --- Runs ----------------------------------------------------------------------
 
 
+def date_bounds(text: str) -> tuple[date, date]:
+    """First and last day of a period written YYYY, YYYY-MM or YYYY-MM-DD."""
+    match = re.fullmatch(r"([0-9]{4})(?:-([0-9]{2})(?:-([0-9]{2}))?)?", text)
+    if not match:
+        raise ValueError(f"Not a date in the form YYYY, YYYY-MM or YYYY-MM-DD: {text!r}")
+    year, month, day = (int(part) if part else None for part in match.groups())
+    try:
+        first = date(year, month or 1, day or 1)
+    except ValueError:
+        raise ValueError(f"No such date: {text}") from None
+    if day:
+        return first, first
+    month = month or 12
+    return first, date(year, month, calendar.monthrange(year, month)[1])
+
+
 @dataclass(frozen=True)
 class Criteria:
+    """What was asked for. For a single paper, the query is the identifier as given."""
+
     query: str
     sources: tuple[str, ...]
     limit: int
     date_from: str | None = None
     date_to: str | None = None
+    single_paper: bool = False
+
+    def __post_init__(self):
+        if not self.query.strip():
+            raise ValueError("The query is empty")
+        if not self.sources:
+            raise ValueError("At least one source is needed")
+        if self.limit < 1:
+            raise ValueError("The limit must be at least 1")
+        first = date_bounds(self.date_from)[0] if self.date_from is not None else date.min
+        last = date_bounds(self.date_to)[1] if self.date_to is not None else date.max
+        if first > last:
+            raise ValueError("The start date is after the end date")
+
+
+@dataclass(frozen=True)
+class SearchResult:
+    identifiers: tuple[str, ...]
+    total: int  # how many papers matched, which can be more than were asked for
+    notes: tuple[str, ...] = ()
 
 
 @dataclass
@@ -287,6 +327,8 @@ class Run:
     started_at: datetime
     items: list[RunItem] = field(default_factory=list)
     finished_at: datetime | None = None
+    problems: list[str] = field(default_factory=list)  # sources that failed
+    notes: list[str] = field(default_factory=list)
 
     def pending(self) -> list[RunItem]:
         return [item for item in self.items if item.outcome is ItemOutcome.PENDING]
@@ -304,6 +346,8 @@ class Run:
             criteria=Criteria(**{**criteria, "sources": tuple(criteria["sources"])}),
             started_at=datetime.fromisoformat(data["started_at"]),
             finished_at=datetime.fromisoformat(finished) if finished else None,
+            problems=data.get("problems", []),
+            notes=data.get("notes", []),
             items=[
                 RunItem(
                     **{

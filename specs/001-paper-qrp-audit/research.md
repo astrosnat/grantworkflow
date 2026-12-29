@@ -160,3 +160,16 @@ This was a check for defects, not a measurement of accuracy, which is SC-004.
 - Statistics in footnotes, patent numbers and funders named in an earlier sentence caused false references.
   Each was fixed with a regression test.
 - Seven minutes were needed for 21 papers, mostly waiting on award sources and the rate limit.
+
+## 8. How PMC search behaves
+
+Probed on 2026-12-29.
+
+- Untagged words are matched separately across the full text. "social priming" matched 92,564 papers from 2020
+  on, and the first was about fostering kittens. `social priming[title]` matched 398, and those checked were
+  on topic.
+- Words, phrases and tags that PMC does not know are dropped, which can turn a narrow search into a very broad
+  one. An unknown tag leaves only an empty error list. These queries are rejected before any paper is audited.
+- Failed searches can arrive with HTTP status 200, so the answer is checked before it is cached.
+- `pmc` and `pnas` are both served by NCBI, so one outage usually affects both.
+- Three papers used about $0.77 at list price, or $0.21 to $0.29 each.

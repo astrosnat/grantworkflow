@@ -92,9 +92,10 @@ rounding, cherry-picking.
 
 | Field | Rule |
 |-------|------|
-| run_id | Start time in UTC, `YYYYMMDDTHHMMSSZ` |
-| criteria | Query, sources, dates and limit |
+| run_id | Start time in UTC, `YYYYMMDDTHHMMSSZ`, with `-2`, `-3` and so on if already taken |
+| criteria | Query, sources, dates and limit. For a single paper, the identifier as given |
 | items | One per paper considered: identifier, outcome, reason, audit file path |
+| problems, notes | Sources that failed, and search notes |
 | started_at, finished_at | `finished_at` is empty while incomplete |
 
 **Item outcomes**: `pending` → `audited`, `audited with gaps`, `not retrieved` or `failed`.

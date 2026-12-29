@@ -259,3 +259,8 @@ def test_label_is_not_part_of_the_number():
 
 def test_nasa_centre_contract():
     assert found("under a contract with NASA (80NM0018D0004)") == [(NASA, "80NM0018D0004")]
+
+
+@pytest.mark.parametrize("number", ["None", "N/A", "n.a.", " none "])
+def test_placeholder_is_not_a_number(number):
+    assert found("", ("CNRS", number)) == []

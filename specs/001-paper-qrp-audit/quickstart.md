@@ -1,6 +1,6 @@
 # Quickstart: Paper QRP Audit with Award Linking
 
-This describes intended use. The commands do not exist until the feature is implemented.
+`audit` and `run` work. `resume` does not exist until Phase 5 is implemented.
 
 ## Requirements
 
@@ -29,8 +29,11 @@ Open the file named in the output. This paper cites mainly non-US funders, so ex
 ## Audit a small set
 
 ```powershell
-uv run grantworkflow run "social priming" --source pnas --from 2020 --limit 3
+uv run grantworkflow run "social priming[title]" --from 2020 --limit 3
 ```
+
+Without `[title]`, PMC looks for each word anywhere in a paper, which finds many unrelated papers. Windows
+PowerShell 5.1 removes quotation marks inside an argument, so exact phrases in quotation marks do not work there.
 
 ## Check the result
 

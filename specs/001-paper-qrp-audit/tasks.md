@@ -90,15 +90,15 @@ the agency's public record
 
 ### Tests for User Story 2
 
-- [ ] T029 [P] [US2] Write tests in `tests/unit/test_pmc_search.py` with synthetic search responses for query building, the PNAS restriction, partial dates, paging, the total limit across sources, special characters in queries, and an empty result
-- [ ] T030 [P] [US2] Write tests in `tests/integration/test_run.py` for the four acceptance scenarios of Story 2: the limit, one audit for a paper found by both sources with both names recorded, papers that cannot be retrieved, and one source or paper failing while the rest continue
+- [X] T029 [P] [US2] Write tests in `tests/unit/test_pmc_search.py` with synthetic search responses for query building, the PNAS restriction, partial dates, paging, the total limit across sources, special characters in queries, and an empty result
+- [X] T030 [P] [US2] Write tests in `tests/integration/test_run.py` for the four acceptance scenarios of Story 2: the limit, one audit for a paper found by both sources with both names recorded, papers that cannot be retrieved, and one source or paper failing while the rest continue
 
 ### Implementation for User Story 2
 
-- [ ] T031 [US2] Implement search for the `pmc` and `pnas` sources in `src/grantworkflow/papers/pmc.py` to pass T029
-- [ ] T032 [US2] Implement a basic run summary (criteria, outcome counts, one row per paper considered) in `src/grantworkflow/report.py`, with tests in `tests/unit/test_run_summary.py`
-- [ ] T033 [US2] Implement multi-paper runs in `src/grantworkflow/pipeline.py` to pass T030, with duplicate removal, failure isolation and state saved after each paper in `paper_audits/.cache/`
-- [ ] T034 [US2] Implement the `run` command in `src/grantworkflow/cli.py` and make `audit` write a summary too, extending `tests/unit/test_cli.py` for options, defaults and exit codes
+- [X] T031 [US2] Implement search for the `pmc` and `pnas` sources in `src/grantworkflow/papers/pmc.py` to pass T029
+- [X] T032 [US2] Implement a basic run summary (criteria, outcome counts, one row per paper considered) in `src/grantworkflow/report.py`, with tests in `tests/unit/test_run_summary.py`
+- [X] T033 [US2] Implement multi-paper runs in `src/grantworkflow/pipeline.py` to pass T030, with duplicate removal, failure isolation and state saved after each paper in `paper_audits/.cache/`
+- [X] T034 [US2] Implement the `run` command in `src/grantworkflow/cli.py` and make `audit` write a summary too, extending `tests/unit/test_cli.py` for options, defaults and exit codes
 
 **Checkpoint**: Stories 1 and 2 both work
 

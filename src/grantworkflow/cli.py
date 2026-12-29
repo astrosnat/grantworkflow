@@ -11,15 +11,22 @@ from grantworkflow.awards.nih import NihReporter
 from grantworkflow.awards.nsf import NsfAwards
 from grantworkflow.awards.usaspending import UsaSpending
 from grantworkflow.http import HttpClient
-from grantworkflow.models import ItemOutcome, RunItem
-from grantworkflow.papers.pmc import InvalidIdentifier, PmcSource, parse_identifier
-from grantworkflow.pipeline import audit_paper
+from grantworkflow.models import Criteria, ItemOutcome, Run, RunItem, SourceDown
+from grantworkflow.papers.pmc import (
+    SOURCES,
+    InvalidIdentifier,
+    InvalidQuery,
+    PmcSource,
+    parse_identifier,
+)
+from grantworkflow.pipeline import audit_paper, finish_run, start_audit, start_run
 from grantworkflow.screening import ClaudeScreener
 
 OUTPUT_DIR = Path("paper_audits")
+STATE_DIR = OUTPUT_DIR / ".cache"
 SKILL = Path(".claude/skills/x1/SKILL.md")
 
-OK, INCOMPLETE, CANNOT_START = 0, 1, 3  # argparse itself exits with 2
+OK, INCOMPLETE, INVALID, CANNOT_START = 0, 1, 2, 3  # argparse also exits with 2
 
 
 def _identifier(value: str) -> str:
@@ -38,8 +45,36 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
     audit = commands.add_parser("audit", help="audit one paper")
     audit.add_argument("paper", type=_identifier, help="a PMCID, DOI, or article web address")
-    audit.add_argument("--model", help="Claude model to use (default: your Claude Code setting)")
+    run = commands.add_parser("run", help="search for papers and audit each one")
+    run.add_argument("query", help='topic in quotation marks, such as "social priming[title]". Without a tag such as [title], '
+        "PMC looks for each word anywhere in the paper",)
+    run.add_argument(
+        "--source",
+        action="append",
+        choices=list(SOURCES),
+        help="where to search; can be repeated (default: all)",
+    )
+    run.add_argument("--from", dest="date_from", metavar="DATE", help="YYYY, YYYY-MM or YYYY-MM-DD")
+    run.add_argument("--to", dest="date_to", metavar="DATE", help="YYYY, YYYY-MM or YYYY-MM-DD")
+    run.add_argument("--limit", type=int, default=10, help="most papers to audit (default: 10)")
+    for command in (audit, run):
+        command.add_argument(
+            "--model", help="Claude model to use (default: your Claude Code setting)"
+        )
     return parser
+
+
+def _criteria(parser: argparse.ArgumentParser, arguments: argparse.Namespace) -> Criteria:
+    try:
+        return Criteria(
+            arguments.query,
+            tuple(dict.fromkeys(arguments.source or SOURCES)),
+            arguments.limit,
+            arguments.date_from,
+            arguments.date_to,
+        )
+    except ValueError as error:
+        parser.error(str(error))
 
 
 def _startup_problem() -> str | None:
@@ -60,7 +95,9 @@ def _describe(item: RunItem) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    arguments = _parser().parse_args(argv)
+    parser = _parser()
+    arguments = parser.parse_args(argv)
+    criteria = _criteria(parser, arguments) if arguments.command == "run" else None
     for stream in (sys.stdout, sys.stderr):
         # Windows consoles may not be able to show every character in a title.
         if hasattr(stream, "reconfigure"):
@@ -72,19 +109,45 @@ def main(argv: list[str] | None = None) -> int:
         return CANNOT_START
 
     http = HttpClient(
-        OUTPUT_DIR / ".cache",
+        STATE_DIR,
         contact=os.environ.get("GRANTWORKFLOW_CONTACT"),
         ncbi_api_key=os.environ.get("NCBI_API_KEY"),
     )
     try:
-        item = audit_paper(
-            arguments.paper,
-            source=PmcSource(http),
-            award_sources=[NihReporter(http), NsfAwards(http), UsaSpending(http)],
-            screener=ClaudeScreener(SKILL, model=arguments.model),
-            output_dir=OUTPUT_DIR,
-        )
+        if criteria:
+            run = start_run(criteria, [PmcSource(http, name) for name in criteria.sources], STATE_DIR)
+        else:
+            run = start_audit(arguments.paper, STATE_DIR)
+        return _process(run, http, arguments.model)
+    except InvalidQuery as error:
+        print(error, file=sys.stderr)
+        return INVALID
+    except SourceDown as error:
+        print(f"No source could be searched. {error.reason}", file=sys.stderr)
+        return CANNOT_START
     finally:
         http.close()
-    print(_describe(item))
-    return OK if item.outcome is ItemOutcome.AUDITED else INCOMPLETE
+
+
+def _process(run: Run, http: HttpClient, model: str | None) -> int:
+    source = PmcSource(http)
+    award_sources = [NihReporter(http), NsfAwards(http), UsaSpending(http)]
+    screener = ClaudeScreener(SKILL, model=model)
+
+    def audit(item: RunItem) -> RunItem:
+        return audit_paper(
+            item.identifier,
+            source=source,
+            source_names=item.source_names,
+            award_sources=award_sources,
+            screener=screener,
+            output_dir=OUTPUT_DIR,
+        )
+
+    logging.info("Run %s: %d paper(s) to audit", run.run_id, len(run.pending()))
+    summary = finish_run(
+        run, audit, OUTPUT_DIR, STATE_DIR, on_done=lambda item: print(_describe(item), flush=True)
+    )
+    print(summary.as_posix())
+    complete = all(item.outcome is ItemOutcome.AUDITED for item in run.items)
+    return OK if complete and not run.problems else INCOMPLETE

@@ -5,7 +5,9 @@ These boundaries let a source, an agency or the screening engine change without 
 
 ## PaperSource
 
-- `search(criteria) -> list of paper identifiers`
+- `name`: `pmc` or `pnas`
+- `search(criteria) -> SearchResult`: identifiers in order of relevance, the total number of matches, and notes.
+  Raises `InvalidQuery` if the source would ignore part of the query and return a broader result.
 - `fetch(identifier) -> Paper`
 - Raises `NotAvailable` (not in the open-access dataset) or `SourceDown` (failed after retries).
 

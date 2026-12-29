@@ -72,9 +72,21 @@ class HttpClient:
         self._now = now
         self._next_allowed: dict[str, float] = {}
 
-    def get(self, url: str, params: dict | None = None, *, expect_json: bool = False) -> Response:
-        """Fetch an address. With `expect_json`, an answer that is not JSON is a failure."""
-        return self._fetch(self._client.build_request("GET", url, params=params), expect_json)
+    def get(
+        self,
+        url: str,
+        params: dict | None = None,
+        *,
+        expect_json: bool = False,
+        usable: Callable[[object], bool] | None = None,
+    ) -> Response:
+        """Fetch an address. With `expect_json`, an answer that is not JSON is a failure.
+
+        `usable` judges the parsed JSON. It catches services that report errors with status 200,
+        so that those answers are not cached.
+        """
+        request = self._client.build_request("GET", url, params=params)
+        return self._fetch(request, expect_json or usable is not None, usable)
 
     def post_json(self, url: str, body: dict, *, expect_json: bool = False) -> Response:
         return self._fetch(self._client.build_request("POST", url, json=body), expect_json)
@@ -84,7 +96,12 @@ class HttpClient:
 
     # --- Fetching ---
 
-    def _fetch(self, request: httpx.Request, expect_json: bool) -> Response:
+    def _fetch(
+        self,
+        request: httpx.Request,
+        expect_json: bool,
+        usable: Callable[[object], bool] | None = None,
+    ) -> Response:
         # The cache entry and the recorded address are made before private details are added.
         entry = self._cache_path(request)
         cached = self._read_cache(entry)
@@ -95,9 +112,11 @@ class HttpClient:
         content = self._send_with_retries(self._add_ncbi_details(request))
         if expect_json:
             try:
-                json.loads(content)
+                answer = json.loads(content)
             except ValueError:
                 raise FetchFailed(f"{host} sent an unreadable answer", 200) from None
+            if usable and not usable(answer):
+                raise FetchFailed(f"{host} sent an answer in an unexpected form", 200)
 
         response = Response(str(request.url), content, self._now())
         self._write_cache(entry, response)

@@ -11,6 +11,8 @@ from dataclasses import dataclass, replace
 from grantworkflow.models import FUNDING_METADATA, Agency, GrantReference, Mention, Paper
 
 _FUNDING_SECTION = re.compile(r"acknowledg|funding|financial support|footnotes", re.IGNORECASE)
+# Written by publishers in the number field when there is no number.
+_NO_NUMBER = re.compile(r"none|nil|n\.?/?a\.?|not applicable|-+", re.IGNORECASE)
 # Often nested inside the acknowledgments, and full of patent numbers.
 _NOT_FUNDING_SECTION = re.compile(r"competing|conflict|contributions|disclosure", re.IGNORECASE)
 
@@ -263,7 +265,7 @@ def _scan_tag(funder_name: str | None, number: str) -> Iterator[_Found]:
 def find_references(paper: Paper) -> tuple[GrantReference, ...]:
     found: list[tuple[_Found, Mention]] = []
     for tag in paper.funding:
-        if tag.number:
+        if tag.number and not _NO_NUMBER.fullmatch(tag.number.strip()):
             for item in _scan_tag(tag.funder, tag.number):
                 found.append((item, Mention(item.printed, FUNDING_METADATA)))
     for paragraph in paper.paragraphs:

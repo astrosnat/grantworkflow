@@ -20,7 +20,7 @@ Sections appear in this order and are never omitted.
 > Automated screening for human review. Indicators are not findings of misconduct.
 
 ## Paper
-Authors, PMCID, DOI, publication date, source address, licence, notices, audit date
+Authors, PMCID, DOI, publication date, source address, searches that found it, licence, notices, audit date
 
 ## Awards
 | Award reference (as printed) | Agency | Status | Official record | Retrieved |
@@ -50,4 +50,5 @@ Skill hash, model, screening time, number of discarded quotes
 ## Run summary
 
 Search criteria, start and finish times, counts by outcome, then one row per paper considered: identifier,
-title, sources, outcome, reason and a link to its audit file.
+title, sources, outcome, reason and a link to its audit file. Sources that failed and search notes, such as how
+many papers matched, follow.

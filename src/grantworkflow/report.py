@@ -9,9 +9,11 @@ from grantworkflow.models import (
     Award,
     AwardStatus,
     GrantReference,
+    ItemOutcome,
     Paper,
     Practice,
     PracticeOutcome,
+    Run,
     Screening,
 )
 
@@ -32,14 +34,14 @@ def _stamp(moment: datetime) -> str:
 
 
 def find_gaps(references: Sequence[GrantReference], screening: Screening) -> list[str]:
-    """Lookups and screening that failed. These make an audit incomplete."""
+    """Lookups and screening that failed, as plain text. These make an audit incomplete."""
     gaps = [
-        f"Award {_safe(r.printed)}: {_safe(r.status_reason)}"
+        f"Award {r.printed}: {r.status_reason}"
         for r in references
         if r.status is AwardStatus.COULD_NOT_CHECK
     ]
     if not screening.complete:
-        gaps.append(f"QRP screening: {_safe(screening.not_assessed_reason)}")
+        gaps.append(f"QRP screening: {screening.not_assessed_reason}")
     return gaps
 
 
@@ -80,6 +82,7 @@ def _paper_section(paper: Paper, audited_at: datetime):
             ("DOI", _safe(paper.doi)),
             ("Published", _safe(paper.published)),
             ("Source", f"<{paper.source_url}>"),
+            ("Found through", _safe(", ".join(paper.source_names))),
             ("Licence", _safe(paper.licence)),
             ("Notices", "; ".join(notices) or "None"),
             ("Audited", _stamp(audited_at)),
@@ -168,11 +171,11 @@ def _evidence_section(screening: Screening):
 def _gaps_section(references: Sequence[GrantReference], screening: Screening):
     yield "## Checks Not Completed"
     gaps = find_gaps(references, screening) + [
-        f"Screening for {r.practice}: {_safe(r.explanation)}"
+        f"Screening for {r.practice}: {r.explanation}"
         for r in screening.results
         if r.outcome is PracticeOutcome.COULD_NOT_ASSESS
     ]
-    yield "\n".join(f"- {gap}" for gap in gaps) or "None"
+    yield "\n".join(f"- {_safe(gap)}" for gap in gaps) or "None"
 
 
 def _method_section(screening: Screening):
@@ -210,3 +213,59 @@ def write_audit(
             return path
         except FileExistsError:
             attempt += 1
+
+
+# --- Run summary ----------------------------------------------------------------
+
+
+def render_summary(run: Run) -> str:
+    criteria = run.criteria
+    if criteria.single_paper:
+        asked = [("Paper requested", _safe(criteria.query))]
+    else:
+        asked = [
+            ("Query", _safe(criteria.query)),
+            ("Sources", ", ".join(criteria.sources)),
+            ("Published from", criteria.date_from or "any date"),
+            ("Published to", criteria.date_to or "any date"),
+            ("Limit", criteria.limit),
+            ("Order", "most relevant first, as ranked by each source, taking sources in turn"),
+        ]
+    finished = _stamp(run.finished_at) if run.finished_at else "not finished"
+    outcomes = [item.outcome for item in run.items]
+    counts = [[str(o), str(outcomes.count(o))] for o in ItemOutcome]
+    rows = [
+        [
+            _safe(item.identifier),
+            _safe(item.title),
+            _safe(", ".join(item.source_names)),
+            str(item.outcome),
+            _safe(item.reason or "None"),
+            f"[{item.audit_file}]({item.audit_file})" if item.audit_file else "None",
+        ]
+        for item in run.items
+    ]
+    header = ["Paper", "Title", "Found through", "Outcome", "Reason", "Audit file"]
+    sections = [
+        f"# Run Summary: {run.run_id}",
+        "> Automated screening for human review. Indicators are not findings of misconduct.",
+        "## Search Criteria",
+        _bullets([*asked, ("Started", _stamp(run.started_at)), ("Finished", finished)]),
+        "## Outcomes",
+        _table(["Outcome", "Papers"], [*counts, ["Total", str(len(run.items))]]),
+        "## Papers",
+        _table(header, rows) if rows else "No papers matched.",
+        "## Source Problems",
+        "\n".join(f"- {_safe(p)}" for p in run.problems) or "None",
+        "## Notes",
+        "\n".join(f"- {_safe(n)}" for n in run.notes) or "None",
+    ]
+    return "\n\n".join(sections) + "\n"
+
+
+def write_summary(folder: Path, run: Run) -> Path:
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"run-{run.run_id}.md"
+    with path.open("x", encoding="utf-8", newline="\n") as file:
+        file.write(render_summary(run))
+    return path
