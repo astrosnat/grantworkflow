@@ -183,3 +183,7 @@ cython_debug/
 # papers
 
 paper_audits/
+
+# spec-kit
+.specify/
+specs/
