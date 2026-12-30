@@ -87,6 +87,7 @@ USAspending.gov.
 - Some grants from funders outside the six agencies are missed, so "No reference found" does not prove that a
   paper had no funding.
 - Awards held by a lead institution that is not on the paper are usually "ambiguous".
+- If an award portal is unreachable, use a VPN and set your location to somewhere in the US.
 
 ## Privacy and cost
 
