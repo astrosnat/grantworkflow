@@ -3,7 +3,7 @@
 Tie research to federally funded grants.
 
 grantworkflow finds open-access papers, checks the grants they cite against official US award records, and
-screens them for signs of questionable research practices (QRPs) such as p-hacking or selective reporting. It
+screens them for signs of [questionable research practices (QRPs)](https://replicationindex.com/2015/01/24/qrps/) such as p-hacking or selective reporting. It
 writes one Markdown file per paper, with the evidence and links behind every claim.
 
 > **Results are for human review.** An indicator is a passage worth a closer look, often with an innocent
@@ -33,7 +33,7 @@ uv run grantworkflow audit PMC10998599
 Search and audit several papers:
 
 ```powershell
-uv run grantworkflow run "social priming[title]" --from 2020 --limit 3
+uv run grantworkflow run "[your keywords go here]" --from [year] --limit 3
 ```
 
 Continue a run that stopped. Ctrl+C stops one safely:
@@ -93,8 +93,7 @@ USAspending.gov.
 
 ## More
 
-- [Step-by-step guide](specs/001-paper-qrp-audit/quickstart.md)
-- [Command reference](specs/001-paper-qrp-audit/contracts/cli.md)
-- [Output format](specs/001-paper-qrp-audit/contracts/output-files.md)
+- [Command reference](docs/cli.md)
+- [Output format](docs/output-files.md)
 
 [MIT License](LICENSE)
