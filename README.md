@@ -14,6 +14,10 @@ This repo uses [Bryce Wang's](https://github.com/brycewang-stanford) [Research G
 
 ## Set up
 
+Clone the repository first:
+
+```git clone https://github.com/astrosnat/grantworkflow```
+
 You need [uv](https://docs.astral.sh/uv/), internet access, and [Claude Code](https://claude.com/claude-code),
 signed in. uv installs a suitable Python (3.12 or later) if you have none.
 
