@@ -96,4 +96,8 @@ USAspending.gov.
 - [Command reference](docs/cli.md)
 - [Output format](docs/output-files.md)
 
+## AI usage declaration
+
+This project was architected by a human, but I used Claude Code to put it all together. I have checked over all documentation myself with my human eyes!
+
 [MIT License](LICENSE)
