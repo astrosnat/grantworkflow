@@ -6,6 +6,8 @@ grantworkflow finds open-access papers, checks the grants they cite against offi
 screens them for signs of [questionable research practices (QRPs)](https://replicationindex.com/2015/01/24/qrps/) such as p-hacking or selective reporting. It
 writes one Markdown file per paper, with the evidence and links behind every claim.
 
+This repo uses [Bryce Wang's](https://github.com/brycewang-stanford) [Research Guardian](https://mcpmarket.com/tools/skills/research-guardian-x1-ethics-bias-detection) Claude Code skill to evaluate papers for evidence of questionable research practices.
+
 > **Results are for human review.** An indicator is a passage worth a closer look, often with an innocent
 > explanation. It is not a finding of misconduct. Read the paper and the evidence yourself before relying on a
 > result or sharing it: audit files name real people.
@@ -95,6 +97,7 @@ USAspending.gov.
 
 - [Command reference](docs/cli.md)
 - [Output format](docs/output-files.md)
+- [Ethics statement](docs/ethics.md)
 
 ## AI usage declaration
 
