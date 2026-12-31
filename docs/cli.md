@@ -6,6 +6,7 @@
 grantworkflow audit <paper> [--model NAME]
 grantworkflow run <query> [--source pmc|pnas]... [--from DATE] [--to DATE] [--limit N] [--model NAME]
 grantworkflow resume <run_id>
+grantworkflow --help
 ```
 
 - `<paper>`: a PMCID, a DOI, or a PMC or DOI web address.

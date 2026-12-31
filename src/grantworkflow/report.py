@@ -24,6 +24,27 @@ from grantworkflow.models import (
 
 _NOT_STATED = "not stated"
 
+# The BS score is explained to readers who may not know the research terms.
+_PLAIN_NAMES = {
+    Practice.P_HACKING: "trying different analyses until one gives an impressive result (p-hacking)",
+    Practice.HARKING: "presenting an idea that came after the results as if it came first (HARKing)",
+    Practice.SELECTIVE_REPORTING: "leaving out some of the results (selective reporting)",
+    Practice.OPTIONAL_STOPPING: "stopping the study once the results looked good (optional stopping)",
+    Practice.OUTCOME_SWITCHING: "changing what the study set out to measure (outcome switching)",
+    Practice.SUSPICIOUS_ROUNDING: "rounding numbers in a flattering way (suspicious rounding)",
+    Practice.CHERRY_PICKING: "highlighting only the most favorable results (cherry-picking)",
+}
+_SCORE_MEANINGS = {
+    "high": "We found at least one serious warning sign, or several moderate ones."
+    " Be cautious about relying on this paper by itself.",
+    "medium": "We found two moderate warning signs. Read the details before relying on this paper.",
+    "low": "We found few or no warning signs. This does not prove that the paper is right.",
+    "not rated": "The paper did not give us enough information for a fair score."
+    " This is neither good nor bad.",
+}
+_CHECKED = (PracticeOutcome.INDICATOR_FOUND, PracticeOutcome.NONE_IDENTIFIED)
+_MIN_CHECKED = 3  # practices; with fewer, a low score would only mean that little was checked
+
 
 def _safe(text: object) -> str:
     """One line of outside text that cannot act as Markdown or HTML."""
@@ -55,12 +76,33 @@ def find_gaps(references: Sequence[GrantReference], screening: Screening) -> lis
     return gaps
 
 
+def _worst_severities(screening: Screening) -> dict[Practice, Severity]:
+    """The worst severity for each flagged practice, so repeated quotes count once."""
+    order = list(Severity)  # worst first
+    return {
+        r.practice: min((i.severity for i in r.indicators), key=order.index)
+        for r in screening.results
+        if r.indicators
+    }
+
+
+def bs_score(screening: Screening) -> str:
+    """Rate the paper "high", "medium", "low" or "not rated"."""
+    worst = list(_worst_severities(screening).values())
+    if Severity.HIGH in worst or worst.count(Severity.MEDIUM) >= 3:
+        return "high"
+    if sum(r.outcome in _CHECKED for r in screening.results) < _MIN_CHECKED:
+        return "not rated"
+    return "medium" if worst.count(Severity.MEDIUM) == 2 else "low"
+
+
 def review_notes(
     paper: Paper, references: Sequence[GrantReference], screening: Screening
-) -> str | None:
+) -> str:
     """A short list of what a person should look at, for the run summary."""
     notes = ["RETRACTED"] if paper.retracted else []
     notes += paper.notices
+    notes.append(f"BS score: {bs_score(screening)}")
     severities = [i.severity for r in screening.results for i in r.indicators]
     if severities:
         parts = [f"{severities.count(s)} {s}" for s in Severity if s in severities]
@@ -68,7 +110,7 @@ def review_notes(
     ambiguous = sum(r.status is AwardStatus.AMBIGUOUS for r in references)
     if ambiguous:
         notes.append(_count(ambiguous, "ambiguous award"))
-    return "; ".join(notes) or None
+    return "; ".join(notes)
 
 
 def _count(number: int, thing: str) -> str:
@@ -85,6 +127,7 @@ def render_audit(
     sections = [
         f"# Paper Audit: {_safe(paper.title)}",
         "> Automated screening for human review. Indicators are not findings of misconduct.",
+        *_score_section(screening),
         *_paper_section(paper, audited_at),
         *_awards_section(references),
         *_evidence_section(screening),
@@ -130,6 +173,30 @@ def _bullets(pairs) -> str:
 def _table(header: Sequence[str], rows: Sequence[Sequence[str]]) -> str:
     lines = [header, ["---"] * len(header), *rows]
     return "\n".join("| " + " | ".join(line) + " |" for line in lines)
+
+
+def _score_section(screening: Screening):
+    score = bs_score(screening)
+    yield "## BS Score"
+    yield f"**{score.capitalize()}**"
+    if not screening.complete:
+        yield "We could not check this paper, so it has no score. This is neither good nor bad."
+        return
+    yield _SCORE_MEANINGS[score]
+    worst = _worst_severities(screening)
+    if worst:
+        labels = {Severity.HIGH: "Serious", Severity.MEDIUM: "Moderate", Severity.LOW: "Minor"}
+        yield "Possible signs of:"
+        yield _bullets(
+            (labels[s], _PLAIN_NAMES[p]) for s in Severity for p in worst if worst[p] is s
+        )
+    checked = sum(r.outcome in _CHECKED for r in screening.results)
+    yield (
+        f"We look for {len(Practice)} research habits that can make results look stronger than they"
+        f" are. This paper gave enough information to check {checked} of them. An AI model does the"
+        " checking and can be wrong. A warning sign can have an innocent explanation, and the score"
+        " does not mean that anyone was dishonest."
+    )
 
 
 def _paper_section(paper: Paper, audited_at: datetime):
